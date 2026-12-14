@@ -3,7 +3,8 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Placed Orders - Admin Panel</title>
+    <title>Placed Orders - Kape Na!</title>
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>☕</text></svg>">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.1.1/css/all.min.css">
     <style>
         @import url('https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap');
@@ -358,7 +359,7 @@
             <a href="{{ route('admin.orders') }}" class="nav-item active">
                 <i class="fas fa-receipt"></i> orders
             </a>
-            <a href="#" class="nav-item">
+            <a href="{{ route('admin.admins') }}" class="nav-item">
                 <i class="fas fa-user-shield"></i> admins
             </a>
             <a href="{{ route('admin.users') }}" class="nav-item">
@@ -443,7 +444,7 @@
                             <td class="products-cell">
                                 <div class="product-item">{!! nl2br(e($order->products)) !!}</div>
                             </td>
-                            <td>${{ number_format($order->total_price, 2) }}</td>
+                            <td>₱{{ number_format($order->total_price, 2) }}</td>
                             <td>{{ ucfirst($order->payment_type) }}</td>
                             <td>
                                 <form action="{{ route('admin.orders.update', $order->id) }}" method="POST">

@@ -3,9 +3,9 @@
 namespace App\Models;
 
 use Illuminate\Database\Eloquent\Factories\HasFactory;
-use Illuminate\Database\Eloquent\Model;
+use Illuminate\Foundation\Auth\User as Authenticatable;
 
-class coffee_shop_employee extends Model
+class coffee_shop_employee extends Authenticatable
 {
     use HasFactory;
 
@@ -40,13 +40,35 @@ class coffee_shop_employee extends Model
     }
 
     // Employee has many orders
-    public function orders() // ADD THIS METHOD
+    public function orders()
     {
         return $this->hasMany(orders::class, 'employee_id', 'employee_id');
     }
 
+    /**
+     * Get the password for the employee.
+     * Required for authentication.
+     */
     public function getAuthPassword()
     {
         return $this->employee_password;
+    }
+
+    /**
+     * Get the name of the unique identifier for the user.
+     * Required for authentication.
+     */
+    public function getAuthIdentifierName()
+    {
+        return 'employee_id';
+    }
+
+    /**
+     * Get the unique identifier for the user.
+     * Required for authentication.
+     */
+    public function getAuthIdentifier()
+    {
+        return $this->employee_id;
     }
 }

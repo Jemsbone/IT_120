@@ -4,6 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Order Confirmation - Kape Na!</title>
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>☕</text></svg>">
     <style>
         @import url('https://fonts.googleapis.com/css2?family=Anton&family=Poppins:wght@300;400;600;700&display=swap');
         
@@ -466,8 +467,8 @@
                     <div class="order-item">
                         <div class="item-name">{{ $item['name'] }}</div>
                         <div class="item-quantity">Qty: {{ $item['quantity'] }}</div>
-                        <div class="item-price">${{ number_format($item['price'], 2) }}</div>
-                        <div class="item-subtotal">${{ number_format($item['price'] * $item['quantity'], 2) }}</div>
+                        <div class="item-price">₱{{ number_format($item['price'], 2) }}</div>
+                        <div class="item-subtotal">₱{{ number_format($item['price'] * $item['quantity'], 2) }}</div>
                     </div>
                     @endforeach
                 </div>
@@ -477,19 +478,19 @@
             <div class="order-summary">
                 <div class="summary-row">
                     <span class="summary-label">Subtotal</span>
-                    <span class="summary-value">${{ number_format($orderSummary['subtotal'], 2) }}</span>
+                    <span class="summary-value">₱{{ number_format($orderSummary['subtotal'], 2) }}</span>
                 </div>
                 <div class="summary-row">
                     <span class="summary-label">Service Fee (5%)</span>
-                    <span class="summary-value">${{ number_format($orderSummary['serviceFee'], 2) }}</span>
+                    <span class="summary-value">₱{{ number_format($orderSummary['serviceFee'], 2) }}</span>
                 </div>
                 <div class="summary-row">
                     <span class="summary-label">Tax (10%)</span>
-                    <span class="summary-value">${{ number_format($orderSummary['tax'], 2) }}</span>
+                    <span class="summary-value">₱{{ number_format($orderSummary['tax'], 2) }}</span>
                 </div>
                 <div class="summary-row total">
                     <span class="summary-label">Total Amount</span>
-                    <span class="summary-value">${{ number_format($orderSummary['total'], 2) }}</span>
+                    <span class="summary-value">₱{{ number_format($orderSummary['total'], 2) }}</span>
                 </div>
             </div>
             

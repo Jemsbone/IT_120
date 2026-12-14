@@ -60,8 +60,6 @@ Route::get('/auth/google', [AuthController::class, 'redirectToGoogle'])->name('g
 Route::get('/auth/google/call-back', [AuthController::class, 'handleGoogleCallback'])->name('google.callback');
 
 // ✅ Admin Authentication Routes
-Route::get('/adminregister', [AdminAuthController::class, 'showRegistrationForm'])->name('admin.register');
-Route::post('/adminregister', [AdminAuthController::class, 'register']);
 Route::get('/adminlogin', [AdminAuthController::class, 'showLoginForm'])->name('admin.login');
 Route::post('/adminlogin', [AdminAuthController::class, 'login']);
 Route::post('/admin/logout', [AdminAuthController::class, 'logout'])->name('admin.logout');
@@ -83,6 +81,11 @@ Route::middleware('auth:admin')->group(function () {
         ->middleware('throttle:3,1')
         ->name('admin.verification.send');
 });
+
+// ✅ Employee Authentication Routes
+Route::get('/employee/login', [\App\Http\Controllers\EmployeeAuthController::class, 'showLoginForm'])->name('employee.login');
+Route::post('/employee/login', [\App\Http\Controllers\EmployeeAuthController::class, 'login']);
+Route::post('/employee/logout', [\App\Http\Controllers\EmployeeAuthController::class, 'logout'])->name('employee.logout');
 
 // ✅ Protected Routes (require authentication)
 Route::middleware('auth')->group(function () {
@@ -145,6 +148,10 @@ Route::middleware(['auth:admin', 'admin.verified'])->group(function () {
     Route::get('/admin/users', [\App\Http\Controllers\Admin\UserController::class, 'index'])->name('admin.users');
     Route::delete('/admin/users/{id}', [\App\Http\Controllers\Admin\UserController::class, 'destroy'])->name('admin.users.delete');
     
+    // Admin Management Routes
+    Route::get('/admin/admins', [\App\Http\Controllers\Admin\AdminController::class, 'index'])->name('admin.admins');
+    Route::delete('/admin/admins/{id}', [\App\Http\Controllers\Admin\AdminController::class, 'destroy'])->name('admin.admins.delete');
+    
     // Admin Messages Routes
     Route::get('/admin/messages', [MessageController::class, 'index'])->name('admin.message');
     Route::patch('/admin/messages/{id}/read', [MessageController::class, 'markAsRead'])->name('admin.message.read');
@@ -157,13 +164,32 @@ Route::middleware(['auth:admin', 'admin.verified'])->group(function () {
     Route::get('/admin/employee', [\App\Http\Controllers\Admin\EmployeeController::class, 'index'])->name('admin.employee');
 });
 
-// ✅ API routes (Backend Data)
-Route::get('/users', [UserController::class, 'getAllusers']);
-Route::get('/admins', [AdminController::class, 'getAlladmin']);
-Route::get('/employees', [EmployeeController::class, 'getAllemployee']);
-Route::get('/oitems', [OItemsController::class, 'getAlloitems']);
-Route::get('/orders-data', [OrdersController::class, 'getAllorders']);
+// ✅ Employee Dashboard Routes (Protected - requires employee authentication)
+Route::middleware(['employee.auth'])->group(function () {
+    // Employee Dashboard (Orders)
+    Route::get('/employee/dashboard', [\App\Http\Controllers\EmployeeDashboardController::class, 'index'])->name('employee.dashboard');
+    
+    // Employee Orders Management
+    Route::put('/employee/orders/{id}', [\App\Http\Controllers\EmployeeDashboardController::class, 'updateOrder'])->name('employee.orders.update');
+    Route::delete('/employee/orders/{id}', [\App\Http\Controllers\EmployeeDashboardController::class, 'deleteOrder'])->name('employee.orders.delete');
+    
+    // Employee Messages
+    Route::get('/employee/messages', [\App\Http\Controllers\EmployeeDashboardController::class, 'messages'])->name('employee.messages');
+    Route::patch('/employee/messages/{id}/read', [\App\Http\Controllers\EmployeeDashboardController::class, 'markMessageAsRead'])->name('employee.messages.read');
+    Route::delete('/employee/messages/{id}', [\App\Http\Controllers\EmployeeDashboardController::class, 'deleteMessage'])->name('employee.messages.delete');
+});
+
+// ✅ Admin-Protected API routes (Backend Data)
+Route::middleware(['auth:admin', 'admin.verified'])->group(function () {
+    Route::get('/users', [UserController::class, 'getAllusers']);
+    Route::get('/admins', [AdminController::class, 'getAlladmin']);
+    Route::get('/employees', [EmployeeController::class, 'getAllemployee']);
+    Route::get('/oitems', [OItemsController::class, 'getAlloitems']);
+    Route::get('/orders-data', [OrdersController::class, 'getAllorders']);
+    Route::get('/cart_joined', [CartJoinController::class, 'index']);
+    Route::get('/oitem_joined', [OItemJoinController::class, 'index']);
+});
+
+// ✅ Public Catalog & Rating API routes
 Route::get('/products', [ProductsController::class, 'getAllproducts']);
 Route::get('/rating', [RatingController::class, 'getAllrating']);
-Route::get('/cart_joined', [CartJoinController::class, 'index']);
-Route::get('/oitem_joined', [OItemJoinController::class, 'index']);

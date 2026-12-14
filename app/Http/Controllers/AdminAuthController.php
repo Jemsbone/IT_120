@@ -11,82 +11,6 @@ use App\Models\coffee_shop_admin;
 class AdminAuthController extends Controller
 {
     /**
-     * Show admin registration form
-     */
-    public function showRegistrationForm()
-    {
-        // Redirect if already logged in as admin
-        if (Auth::guard('admin')->check()) {
-            return redirect()->route('admin.dashboard');
-        }
-
-        return view('auth.admin_register');
-    }
-
-    /**
-     * Handle admin registration
-     */
-    public function register(Request $request)
-    {
-        // Validate the incoming request
-        $request->validate([
-            'admin_name' => 'required|string|max:255',
-            'admin_email' => 'required|email|unique:coffee_shop_admin,admin_email',
-            'password' => 'required|string|min:8|confirmed',
-        ]);
-
-        // Create the admin account
-        $admin = coffee_shop_admin::create([
-            'admin_name' => $request->admin_name,
-            'admin_email' => $request->admin_email,
-            'admin_password' => Hash::make($request->password),
-        ]);
-
-        // Log the admin in (but not verified yet)
-        Auth::guard('admin')->login($admin);
-        $request->session()->regenerate();
-
-        // Generate and send OTP for registration verification
-        try {
-            \Log::info('Generating OTP for new admin registration', [
-                'admin_id' => $admin->admin_id,
-                'admin_email' => $admin->admin_email
-            ]);
-            
-            // Generate OTP code
-            $otpCode = $admin->generateOtpCode();
-            
-            \Log::info('OTP code generated for registration', [
-                'admin_id' => $admin->admin_id,
-                'otp_code' => $otpCode,
-                'expires_at' => $admin->otp_expires_at
-            ]);
-            
-            // Send OTP email
-            $admin->notify(new \App\Notifications\AdminOtpVerificationNotification($otpCode));
-            
-            \Log::info('Admin registration OTP sent successfully', [
-                'admin_id' => $admin->admin_id,
-                'admin_email' => $admin->admin_email
-            ]);
-            
-            // Redirect to verification page
-            return redirect()->route('admin.verification.notice')
-                ->with('success', 'Registration successful! Please check your email for the verification code.');
-        } catch (\Exception $e) {
-            \Log::error('Failed to send admin registration OTP', [
-                'error' => $e->getMessage(),
-                'trace' => $e->getTraceAsString(),
-                'admin_email' => $admin->admin_email,
-                'admin_id' => $admin->admin_id
-            ]);
-            
-            return redirect()->route('admin.verification.notice')
-                ->with('warning', 'Registration successful, but we had trouble sending the verification email. Please try resending the code.');
-        }
-    }
-
-    /**
      * Show admin login form
      */
     public function showLoginForm()
@@ -96,7 +20,7 @@ class AdminAuthController extends Controller
             return redirect()->route('admin.dashboard');
         }
 
-        return view('auth.admin_login');
+        return view('Auth.Admin_login');
     }
 
     /**
@@ -147,7 +71,7 @@ class AdminAuthController extends Controller
             return redirect()->route('admin.dashboard');
         }
 
-        return view('auth.admin_verify_otp');
+        return view('Auth.admin_verify_otp');
     }
 
     /**

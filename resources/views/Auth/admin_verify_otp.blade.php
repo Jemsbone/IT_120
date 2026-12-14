@@ -4,6 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Admin Email Verification - Kape Na!</title>
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>☕</text></svg>">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.1.1/css/all.min.css">
     <style>
         @import url('https://fonts.googleapis.com/css2?family=Anton&display=swap');
@@ -216,6 +217,45 @@
             color: var(--white);
         }
 
+        /* Navigation options styling */
+        .navigation-options {
+            margin-top: 3rem;
+            padding-top: 2rem;
+            border-top: 1px solid var(--light-color);
+            display: flex;
+            justify-content: center;
+            gap: 2rem;
+            flex-wrap: wrap;
+        }
+
+        .navigation-options a,
+        .navigation-options button {
+            color: var(--light-color);
+            font-size: 1.4rem;
+            padding: 1rem 2rem;
+            border: 1px solid var(--light-color);
+            border-radius: 0.5rem;
+            transition: all 0.3s;
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            background: transparent;
+            cursor: pointer;
+            font-family: 'Anton', sans-serif;
+        }
+
+        .navigation-options a:hover,
+        .navigation-options button:hover {
+            color: var(--white);
+            border-color: var(--white);
+            transform: translateY(-2px);
+        }
+
+        .navigation-options form {
+            display: inline;
+        }
+
         /* Error message styling */
         .error-message {
             color: var(--red);
@@ -258,6 +298,17 @@
             
             .verify-container h2 {
                 font-size: 2.5rem;
+            }
+
+            .navigation-options {
+                flex-direction: column;
+                gap: 1rem;
+            }
+
+            .navigation-options a,
+            .navigation-options button {
+                width: 100%;
+                justify-content: center;
             }
         }
 
@@ -338,6 +389,21 @@
                         <button type="submit">Resend OTP</button>
                     </form>
                 </p>
+            </div>
+
+            <!-- Navigation Options -->
+            <div class="navigation-options">
+                <a href="/">
+                    <i class="fas fa-home"></i>
+                    Back to Home
+                </a>
+                <form action="{{ route('admin.logout') }}" method="post">
+                    @csrf
+                    <button type="submit">
+                        <i class="fas fa-sign-out-alt"></i>
+                        Switch Admin Account
+                    </button>
+                </form>
             </div>
         </div>
     </main>

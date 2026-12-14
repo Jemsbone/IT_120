@@ -30,11 +30,11 @@ class EmployeeController extends Controller
             // Fetch all employees ordered by employee_id
             $employees = Employee::orderBy('employee_id', 'asc')->get();
             
-            return view('Admin.Admin_employee', compact('employees'));
+            return view('Admin.admin_employee', compact('employees'));
         } catch (\Exception $e) {
             Log::error('Error fetching employees: ' . $e->getMessage());
             
-            return view('Admin.Admin_employee', [
+            return view('Admin.admin_employee', [
                 'employees' => [],
                 'error' => 'Unable to fetch employees. Please try again later.'
             ]);

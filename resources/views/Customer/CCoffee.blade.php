@@ -6,6 +6,7 @@
    <meta http-equiv="X-UA-Compatible" content="IE=edge">
    <meta name="viewport" content="width=device-width, initial-scale=1.0">
    <title>Kape Na! - Coffee Products</title>
+   <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>☕</text></svg>">
    <link rel="stylesheet" href="https://unpkg.com/swiper@8/swiper-bundle.min.css" />
    <!-- font awesome cdn link  -->
    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.1.1/css/all.min.css">
@@ -781,7 +782,7 @@
             @endif
             <img src="{{ asset('storage/' . $product->product_image) }}" alt="{{ $product->product_name }}" class="product-image">
             <h3>{{ $product->product_name }}</h3>
-            <p class="price">${{ number_format($product->product_price, 2) }}</p>
+            <p class="price">₱{{ number_format($product->product_price, 2) }}</p>
             <div class="quantity-controls">
                <div class="quantity-btn minus">-</div>
                <div class="quantity-display">1</div>

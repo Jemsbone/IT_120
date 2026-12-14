@@ -42,26 +42,26 @@ class CheckoutController extends Controller
                 throw new \Exception('User not authenticated');
             }
 
-            // ✅ Validate stock availability before processing order
-            $stockValidation = $this->validateStockAvailability($cartData);
-            if (!$stockValidation['valid']) {
-                return response()->json([
-                    'success' => false,
-                    'message' => $stockValidation['message'],
-                    'out_of_stock_items' => $stockValidation['out_of_stock_items']
-                ], 400);
-            }
-
-            // ✅ Use database transaction to ensure data integrity
+            // ✅ Use database transaction with row-level locking to ensure stock & price integrity
             DB::beginTransaction();
 
             try {
-                // ✅ Create order record in the database
-                $order = $this->createOrder($cartData, $orderSummary, $user, $paymentMethod);
-                
-                // ✅ Create order items and decrease stock
-                $this->createOrderItemsAndDecreaseStock($order, $cartData);
-                
+                $lockedItems = $this->lockAndValidateProducts($cartData);
+                if (!$lockedItems['valid']) {
+                    DB::rollBack();
+                    return response()->json([
+                        'success' => false,
+                        'message' => $lockedItems['message'],
+                        'out_of_stock_items' => $lockedItems['out_of_stock_items']
+                    ], 400);
+                }
+
+                // ✅ Create order record using authoritative server-side totals
+                $order = $this->createOrder($lockedItems['items'], $lockedItems['total'], $user, $paymentMethod);
+
+                // ✅ Create order items and decrease stock atomically
+                $this->createOrderItemsAndDecreaseStock($order, $lockedItems['items']);
+
                 DB::commit();
             } catch (\Exception $dbException) {
                 DB::rollBack();
@@ -141,74 +141,66 @@ class CheckoutController extends Controller
     }
 
     // ✅ Create Order using your existing orders model
-    private function createOrder($cartData, $orderSummary, $user, $paymentMethod)
+    private function createOrder($validatedItems, $serverTotal, $user, $paymentMethod)
     {
-        // Generate order name from cart items
-        $orderName = $this->generateOrderName($cartData);
-        
+        // Generate order name from cart items (truncated to 50 chars for VARCHAR(50))
+        $orderName = $this->generateOrderName($validatedItems);
+
         // Generate unique order number
         $orderNumber = $this->generateOrderNumber();
 
         // Extract payment method type
         $paymentMethodType = $paymentMethod['method'];
-        
-        // Determine payment status based on payment method
-        // Cash orders need to be paid on pickup, so they are 'pending'
-        // Gcash and Bank Transfer are paid online, so they are 'paid'
+
+        // Cash orders need to be paid on pickup ('pending'); GCash/Bank are 'paid'
         $paymentStatus = ($paymentMethodType === 'cash') ? 'pending' : 'paid';
 
-        // Create the order using your existing orders model
         $order = orders::create([
-            'user_id' => $user->user_id, // Link order to the authenticated user
-            'employee_id' => null, // Set to null or assign based on your logic
+            'user_id' => $user->user_id,
+            'employee_id' => null,
             'order_name' => $orderName,
             'order_number' => $orderNumber,
-            'order_payment_method' => $paymentMethodType, // Use actual payment method from request
-            'order_total_price' => $orderSummary['total'],
-            'payment_status' => $paymentStatus, // Set status based on payment method
+            'order_payment_method' => $paymentMethodType,
+            'order_total_price' => $serverTotal,
+            'payment_status' => $paymentStatus,
             'order_date' => now(),
         ]);
 
         return $order;
     }
 
-    private function generateOrderName($cartData)
+    private function generateOrderName($validatedItems)
     {
-        // Format: ItemName (Qty: X @ ₱Price) -
-        $itemNames = array_map(function($item) {
-            return $item['name'] . ' (Qty: ' . $item['quantity'] . ' @ ₱' . number_format($item['price'], 0) . ') -';
-        }, $cartData);
+        $itemNames = array_map(function ($item) {
+            $product = $item['product'];
+            return $product->product_name . ' (x' . $item['quantity'] . ')';
+        }, $validatedItems);
 
-        // Show all items with quantity clearly labeled
-        $baseName = implode(' ', $itemNames);
-        
-        return rtrim($baseName, ' -'); // Remove trailing dash
+        $baseName = implode(', ', $itemNames);
+
+        return mb_strimwidth($baseName, 0, 50, '...');
     }
 
     private function generateOrderNumber()
     {
-        // Generate a smaller order number that fits in regular integer column
-        // Format: YYYYMMDDHHMMSS + 2 random digits
-        // Example: 2025110216301599 (16 digits, fits in bigint)
-        // But for regular int (max ~2.1 billion), we'll use a different approach
-        
-        // Use last 6 digits of timestamp + 3 random digits = max 9 digits
-        $timestamp = substr(time(), -6); // Last 6 digits of timestamp
-        $random = rand(100, 999); // 3 random digits
-        
-        return (int) ($timestamp . $random); // e.g., 100914953 (9 digits, fits in integer)
+        $timestamp = substr(time(), -6);
+        $random = rand(100, 999);
+
+        return (int) ($timestamp . $random);
     }
 
     /**
-     * Validate that all products in cart have sufficient stock
+     * Lock product rows, validate stock, and compute authoritative server-side totals.
      */
-    private function validateStockAvailability($cartData)
+    private function lockAndValidateProducts($cartData)
     {
         $outOfStockItems = [];
-        
+        $validatedItems = [];
+        $serverTotal = 0;
+
         foreach ($cartData as $item) {
-            $product = products::find($item['id']);
-            
+            $product = products::where('product_id', $item['id'])->lockForUpdate()->first();
+
             if (!$product) {
                 $outOfStockItems[] = [
                     'name' => $item['name'],
@@ -216,58 +208,66 @@ class CheckoutController extends Controller
                 ];
                 continue;
             }
-            
+
             if ($product->product_stock < $item['quantity']) {
                 $outOfStockItems[] = [
-                    'name' => $item['name'],
+                    'name' => $product->product_name,
                     'requested' => $item['quantity'],
                     'available' => $product->product_stock
                 ];
+                continue;
             }
+
+            $lineTotal = (float) $product->product_price * (int) $item['quantity'];
+            $serverTotal += $lineTotal;
+
+            $validatedItems[] = [
+                'product' => $product,
+                'quantity' => (int) $item['quantity'],
+            ];
         }
-        
+
         if (!empty($outOfStockItems)) {
-            $message = 'Some items in your cart are out of stock or have insufficient quantity. ';
-            $message .= 'Please update your cart and try again.';
-            
             return [
                 'valid' => false,
-                'message' => $message,
+                'message' => 'Some items in your cart are out of stock or have insufficient quantity. Please update your cart and try again.',
                 'out_of_stock_items' => $outOfStockItems
             ];
         }
-        
-        return ['valid' => true];
+
+        return [
+            'valid' => true,
+            'items' => $validatedItems,
+            'total' => round($serverTotal, 2),
+        ];
     }
 
     /**
      * Create order items and decrease product stock
      */
-    private function createOrderItemsAndDecreaseStock($order, $cartData)
+    private function createOrderItemsAndDecreaseStock($order, $validatedItems)
     {
-        foreach ($cartData as $item) {
-            // Create order item record
+        foreach ($validatedItems as $item) {
+            $product = $item['product'];
+            $quantity = $item['quantity'];
+
             order_items::create([
                 'order_id' => $order->order_id,
-                'product_id' => $item['id'],
-                'product_name' => $item['name'],
-                'quantity' => $item['quantity'],
-                'unit_price' => $item['price']
+                'product_id' => $product->product_id,
+                'product_name' => mb_strimwidth($product->product_name, 0, 50, '...'),
+                'quantity' => $quantity,
+                'unit_price' => $product->product_price
             ]);
-            
-            // Decrease product stock
-            $product = products::find($item['id']);
-            if ($product) {
-                $product->product_stock -= $item['quantity'];
-                $product->save();
-                
-                Log::info('Stock decreased for product', [
-                    'product_id' => $product->product_id,
-                    'product_name' => $product->product_name,
-                    'quantity_ordered' => $item['quantity'],
-                    'remaining_stock' => $product->product_stock
-                ]);
-            }
+
+            $product->product_stock -= $quantity;
+            $product->save();
+
+            Log::info('Stock decreased for product', [
+                'product_id' => $product->product_id,
+                'product_name' => $product->product_name,
+                'quantity_ordered' => $quantity,
+                'remaining_stock' => $product->product_stock
+            ]);
         }
     }
 }

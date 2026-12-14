@@ -19,8 +19,8 @@ return new class extends Migration
             $table->timestamps();
 
             $table->foreign('admin_id')
-                  ->references('user_id')
-                  ->on('users')
+                  ->references('admin_id')
+                  ->on('coffee_shop_admin')
                   ->onDelete('cascade');
         });
     }

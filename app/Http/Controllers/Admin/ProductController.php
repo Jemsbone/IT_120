@@ -16,9 +16,10 @@ class ProductController extends Controller
     {
         $query = Product::query();
 
-        // Search functionality
-        if ($request->has('search') && $request->search != '') {
-            $query->where('product_name', 'like', '%' . $request->search . '%');
+        // Search functionality (case-insensitive across PostgreSQL and MySQL)
+        if ($request->filled('search')) {
+            $searchTerm = '%' . strtolower(trim($request->search)) . '%';
+            $query->whereRaw('LOWER(product_name) LIKE ?', [$searchTerm]);
         }
 
         $products = $query->orderBy('created_at', 'desc')->paginate(10);
@@ -45,7 +46,7 @@ class ProductController extends Controller
             'price' => 'required|numeric|min:0',
             'category' => 'required|string|in:coffee,main-dish,drinks,desserts',
             'stock' => 'required|integer|min:0',
-            'image' => 'required|image|mimes:jpeg,png,jpg,gif,webp|max:2048',
+            'image' => 'required|file|mimes:jpeg,png,jpg,gif,webp,avif|max:10240',
         ]);
 
         // Handle image upload - store in category-specific folder
@@ -98,7 +99,7 @@ class ProductController extends Controller
             'price' => 'required|numeric|min:0',
             'category' => 'required|string|in:coffee,main-dish,drinks,desserts',
             'stock' => 'required|integer|min:0',
-            'image' => 'nullable|image|mimes:jpeg,png,jpg,gif,webp|max:2048',
+            'image' => 'nullable|file|mimes:jpeg,png,jpg,gif,webp,avif|max:10240',
         ]);
 
         $data = [

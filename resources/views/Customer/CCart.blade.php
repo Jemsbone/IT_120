@@ -5,6 +5,7 @@
    <meta http-equiv="X-UA-Compatible" content="IE=edge">
    <meta name="viewport" content="width=device-width, initial-scale=1.0">
    <title>Kape Na! - My Cart</title>
+   <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>☕</text></svg>">
    <link rel="stylesheet" href="https://unpkg.com/swiper@8/swiper-bundle.min.css" />
    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.1.1/css/all.min.css">
    <style>
@@ -886,22 +887,22 @@
             
             <div class="summary-row">
                <span class="summary-label">Subtotal</span>
-               <span class="summary-value" id="subtotal">$0</span>
+               <span class="summary-value" id="subtotal">₱0</span>
             </div>
             
             <div class="summary-row">
                <span class="summary-label">Service Fee</span>
-               <span class="summary-value" id="service-fee">$0</span>
+               <span class="summary-value" id="service-fee">₱0</span>
             </div>
             
             <div class="summary-row">
                <span class="summary-label">Tax</span>
-               <span class="summary-value" id="tax">$0</span>
+               <span class="summary-value" id="tax">₱0</span>
             </div>
             
             <div class="summary-row summary-total">
                <span class="summary-label">Total</span>
-               <span class="summary-value" id="total">$0</span>
+               <span class="summary-value" id="total">₱0</span>
             </div>
             
             <!-- Payment Method Section -->
@@ -1308,10 +1309,10 @@
             cartItemsContainer.style.display = 'none';
             emptyCartMessage.style.display = 'block';
             cartContainer.classList.add('empty');
-            subtotalElement.textContent = '$0';
-            serviceFeeElement.textContent = '$0';
-            taxElement.textContent = '$0';
-            totalElement.textContent = '$0';
+            subtotalElement.textContent = '₱0';
+            serviceFeeElement.textContent = '₱0';
+            taxElement.textContent = '₱0';
+            totalElement.textContent = '₱0';
             checkoutBtn.disabled = true;
             return;
          }
@@ -1331,10 +1332,10 @@
          const total = subtotal + serviceFee + tax;
 
          // Update summary
-         subtotalElement.textContent = `$${subtotal.toFixed(2)}`;
-         serviceFeeElement.textContent = `$${serviceFee.toFixed(2)}`;
-         taxElement.textContent = `$${tax.toFixed(2)}`;
-         totalElement.textContent = `$${total.toFixed(2)}`;
+         subtotalElement.textContent = `₱${subtotal.toFixed(2)}`;
+         serviceFeeElement.textContent = `₱${serviceFee.toFixed(2)}`;
+         taxElement.textContent = `₱${tax.toFixed(2)}`;
+         totalElement.textContent = `₱${total.toFixed(2)}`;
 
          // Render each cart item
          cart.items.forEach(item => {
@@ -1346,14 +1347,14 @@
                </div>
                <div class="item-details">
                   <h3>${item.name}</h3>
-                  <p>Price: $${item.price}</p>
+                  <p>Price: ₱${item.price}</p>
                </div>
                <div class="item-quantity">
                   <span class="quantity-btn minus" data-id="${item.id}">-</span>
                   <input type="number" class="quantity-input" value="${item.quantity}" min="1" data-id="${item.id}">
                   <span class="quantity-btn plus" data-id="${item.id}">+</span>
                </div>
-               <div class="item-price">$${(item.price * item.quantity).toFixed(2)}</div>
+               <div class="item-price">₱${(item.price * item.quantity).toFixed(2)}</div>
                <div class="item-remove" data-id="${item.id}">
                   <i class="fas fa-trash"></i>
                </div>

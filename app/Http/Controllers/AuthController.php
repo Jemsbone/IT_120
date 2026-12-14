@@ -16,7 +16,7 @@ class AuthController extends Controller
      */
     public function showRegistrationForm()
     {
-        return view('auth.register');
+        return view('Auth.Register');
     }
 
     /**
@@ -56,7 +56,7 @@ class AuthController extends Controller
      */
     public function showLoginForm()
     {
-        return view('auth.login');
+        return view('Auth.Login');
     }
 
     /**
@@ -222,7 +222,7 @@ class AuthController extends Controller
                 ->with('success', 'Email already verified! Please login.');
         }
 
-        return view('auth.verify-otp', compact('user'));
+        return view('Auth.verify-otp', compact('user'));
     }
 
     /**

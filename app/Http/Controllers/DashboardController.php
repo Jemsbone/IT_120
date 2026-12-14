@@ -30,8 +30,8 @@ class DashboardController extends Controller
         $totalPending = $pendingOrders->count();
         $totalPendingAmount = $pendingOrders->sum('order_total_price');
 
-        // Calculate completed orders statistics (paid)
-        $completedOrders = Order::where('payment_status', 'paid')->get();
+        // Calculate completed orders statistics (paid and completed)
+        $completedOrders = Order::whereIn('payment_status', ['paid', 'completed'])->get();
         $totalCompleted = $completedOrders->count();
         $totalCompletedAmount = $completedOrders->sum('order_total_price');
 

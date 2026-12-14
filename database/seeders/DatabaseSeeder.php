@@ -10,7 +10,7 @@ use App\Models\User;
 use App\Models\coffee_shop_admin;
 use App\Models\coffee_shop_employee;
 use Illuminate\Support\Facades\DB;
-use App\Models\Cart;
+use App\Models\cart;
 
 class DatabaseSeeder extends Seeder
 {
@@ -33,12 +33,16 @@ class DatabaseSeeder extends Seeder
             ]);
         }
 
+        // Seed default admin account
+        $this->call(AdminSeeder::class);
+
         // Seed Admins
         for ($i = 0; $i < 50; $i++) {
             $password = substr(md5('admin' . $i), 0, 50);
             
             coffee_shop_admin::create([
-                'admin_name' => $faker->userName() . '_admin_' . ($i + 1),
+                'admin_name' => substr($faker->userName() . '_admin_' . ($i + 1), 0, 50),
+                'admin_email' => $faker->unique()->safeEmail,
                 'admin_password' => $password,
                 'created_at' => now(),
                 'updated_at' => now(),
@@ -64,6 +68,8 @@ class DatabaseSeeder extends Seeder
         }
 
         // Seed Products with realistic names
+        $adminIds = coffee_shop_admin::pluck('admin_id')->toArray();
+
         for ($i = 0; $i < 50; $i++) {
             $category = $faker->randomElement(['Beverage', 'Tea', 'Cold Coffee', 'Hot Coffee', 'Pastry', 'Snack']);
             
@@ -73,7 +79,7 @@ class DatabaseSeeder extends Seeder
                 'product_price' => $this->generateProductPrice($category, $faker),
                 'product_stock' => $faker->numberBetween(0, 100),
                 'product_image' => null,
-                'admin_id' => $faker->numberBetween(1, 5),
+                'admin_id' => $faker->randomElement($adminIds),
                 'created_at' => now(),
                 'updated_at' => now(),
             ]);
@@ -97,7 +103,7 @@ class DatabaseSeeder extends Seeder
             $product = products::find($productId);
 
             if ($product) {
-                Cart::create([
+                cart::create([
                     'user_id' => $userId,
                     'product_id' => $productId,
                     'cart_name' => $cartName, // A1–E10 naming pattern
@@ -122,7 +128,7 @@ class DatabaseSeeder extends Seeder
                 'order_number' => $orderNumber,
                 'order_payment_method' => $orderPaymentMethod,
                 'order_total_price' => $orderTotalPrice,
-                'payment_status' => $faker->randomElement(['pending', 'completed', 'failed']),
+                'payment_status' => $faker->randomElement(['pending', 'paid', 'completed']),
                 'order_date' => $faker->dateTimeThisYear(),
             ]);
         }

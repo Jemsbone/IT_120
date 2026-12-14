@@ -14,6 +14,7 @@ return Application::configure(basePath: dirname(__DIR__))
         // Register custom middleware aliases
         $middleware->alias([
             'admin.verified' => \App\Http\Middleware\EnsureAdminEmailIsVerified::class,
+            'employee.auth' => \App\Http\Middleware\EnsureEmployeeAuthenticated::class,
         ]);
     })
     ->withExceptions(function (Exceptions $exceptions): void {

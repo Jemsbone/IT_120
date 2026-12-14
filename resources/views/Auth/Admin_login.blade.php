@@ -4,6 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Admin Login - Kape Na!</title>
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>☕</text></svg>">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.1.1/css/all.min.css">
     <style>
         @import url('https://fonts.googleapis.com/css2?family=Anton&display=swap');
@@ -369,9 +370,6 @@
                 <button type="submit" class="btn">
                     <i class="fas fa-sign-in-alt"></i> Login
                 </button>
-                <div class="register-link" style="text-align: center; margin-top: 3rem; font-size: 1.6rem; color: var(--light-color);">
-                    <p>Don't have an admin account? <a href="{{ route('admin.register') }}" style="color: var(--admin-color); text-decoration: none; font-weight: bold;">Register here</a></p>
-                </div>
             </form>
             <div class="back-home">
                 <a href="/"><i class="fas fa-arrow-left"></i> Back to Home</a>
